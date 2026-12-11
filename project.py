@@ -10,7 +10,22 @@ def main():
     except ValueError as e:
         sys.exit(e)
 
-    print(validate_git_repo(repo))
+    if validate_git_repo(repo) is not True:
+        sys.exit("Not a Git repository!")
+
+    if check_readme(repo):
+        print("README found")
+    else:
+        print("README not found!")
+
+
+def check_readme(p):
+    """Scan the repository and look for a README"""
+    for file in p.iterdir():
+        if re.search(r"README(\.md)?$", str(file)):
+            return True
+    else:
+        return False
 
 
 def validate_git_repo(p):
