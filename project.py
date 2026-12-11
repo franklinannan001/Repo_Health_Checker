@@ -18,6 +18,20 @@ def main():
     else:
         print("README not found!")
 
+    if check_gitignore(repo):
+        print(".gitgnore found")
+    else:
+        print(".gitignore not found!")
+
+
+def check_gitignore(p):
+    """Look for .gitignore in the repository"""
+    for file in p.iterdir():
+        if re.search(r"\.gitignore$", str(file)):
+            return True
+    else:
+        return False
+
 
 def check_readme(p):
     """Scan the repository and look for a README"""
