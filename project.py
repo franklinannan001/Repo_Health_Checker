@@ -3,7 +3,6 @@ import sys
 import re
 
 
-#C:\Users\ADMIN\OneDrive\Desktop\NOCTURNE S1
 def main():
     try:
         repo = get_path()
@@ -19,7 +18,7 @@ def main():
         print("README not found!")
 
     if check_gitignore(repo):
-        print(".gitgnore found")
+        print(".gitignore found")
     else:
         print(".gitignore not found!")
 
@@ -57,7 +56,7 @@ def get_path():
     if dir_path.is_dir():
         return dir_path
     else:
-        raise ValueError("Path not found!")
+        raise ValueError("Directory path not found!")
 
 
 if __name__ == "__main__":
