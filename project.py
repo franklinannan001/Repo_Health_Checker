@@ -13,14 +13,29 @@ def main():
         sys.exit("Not a Git repository!")
 
     if check_readme(repo):
-        print("README found")
+        print(f"README found: {readme_length(repo)} lines")
     else:
         print("README not found!")
 
     if check_gitignore(repo):
         print(".gitignore found")
+        files = gitignore_files(repo)
+        for file in files:
+            print(f">>>{file}", end="")
     else:
         print(".gitignore not found!")
+
+
+def gitignore_files(p):
+    """Look inside a .gitignore file and return the names of the files"""
+    for file in p.iterdir():
+        if re.search(r"\.gitignore$", str(file)):
+            with open(file) as f:
+                listing = []
+                for doc in f:
+                    listing.append(doc)
+
+                return listing
 
 
 def check_gitignore(p):
@@ -30,6 +45,18 @@ def check_gitignore(p):
             return True
     else:
         return False
+
+
+def readme_length(p):
+    """Iterate over the lines of the README and return their number"""
+    for file in p.iterdir():
+        if re.search(r"README(\.md)?$", str(file)):
+            with open(file) as f:
+                n = 0
+                for l in f.readlines():
+                    n+=1
+
+                return n
 
 
 def check_readme(p):
