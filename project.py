@@ -25,6 +25,161 @@ def main():
     else:
         print(".gitignore not found!")
 
+    for file in get_python_files(repo):
+        print(f"\nFile: {file.name}")
+        for e in check_akia(file):
+            if e is not None:
+                print(e)
+
+        for e in check_asia(file):
+            if e is not None:
+                print(e)
+
+        for e in check_sk_live(file):
+            if e is not None:
+                print(e)
+
+        for e in check_sk_test(file):
+            if e is not None:
+                print(e)
+
+        for e in check_ghp(file):
+            if e is not None:
+                print(e)
+
+        for e in check_gho(file):
+            if e is not None:
+                print(e)
+
+        for e in check_ghs(file):
+            if e is not None:
+                print(e)
+
+        for e in check_xoxb(file):
+            if e is not None:
+                print(e)
+
+        for e in check_xoxp(file):
+            if e is not None:
+                print(e)
+
+        for e in check_link(file):
+            if e is not None:
+                print(e)
+
+        for e in check_rsa(file):
+            if e is not None:
+                print(e)
+
+        for e in check_key(file):
+            if e is not None:
+                print(e)
+
+
+def check_key(p):
+    """Look for code with -----BEGIN PRIVATE KEY-----"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"-----BEGIN PRIVATE KEY-----", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix -----BEGIN PRIVATE KEY-----"
+
+
+def check_rsa(p):
+    """Look for code with -----BEGIN RSA PRIVATE KEY-----"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"-----BEGIN RSA PRIVATE KEY-----", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix -----BEGIN RSA PRIVATE KEY-----"
+
+
+def check_link(p):
+    """Look for the link: 'https://hooks.slack.com/services/'"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"https://hooks.slack.com/services/?", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the link: 'https://hooks.slack.com/services/'"
+
+
+def check_xoxp(p):
+    """Look for code with xoxp-"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"xoxp-", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix xoxp-"
+
+
+def check_xoxb(p):
+    """Look for code with xoxb-"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"xoxb-", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix xoxb-"
+
+
+def check_ghs(p):
+    """Look for code beginning with ghs_"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"ghs_.+", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix ghs_"
+
+
+def check_gho(p):
+    """Look for code beginning with gho_"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"gho_.+", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix gho_"
+
+
+def check_ghp(p):
+    """Look for code beginning with ghp_"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"ghp_.+", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix ghp_"
+
+
+def check_sk_test(p):
+    """Look for code beginning with sk_test_"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"sk_test_.+", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix sk_test_"
+
+
+def check_sk_live(p):
+    """Look for code beginning with sk_live_"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"sk_live_.+", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix sk_live_"
+
+
+def check_asia(p):
+    """Look for code beginning with ASIA"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"ASIA.+", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix ASIA"
+
+
+def check_akia(p):
+    """Look for code beginning with AKIA"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"AKIA.+", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the prefix AKIA"
+
+
+def get_python_files(p):
+    """Return a list of all paths of python files in our directory"""
+    files = []
+    for file in p.glob("**/*.py"):
+        files.append(file)
+
+    return files
+
 
 def gitignore_files(p):
     """Look inside a .gitignore file and return the names of the files"""
