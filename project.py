@@ -1,32 +1,34 @@
-from pathlib import Path 
+from pathlib import Path
 import sys
 import re
 
 
 def main():
+    print(f"\n{"~="*20}REPO HEALTH CHECKER{"~="*20}")
+    print("-" * 99)
     try:
         repo = get_path()
     except ValueError as e:
         sys.exit(e)
 
     if validate_git_repo(repo) is not True:
-        sys.exit("Not a Git repository!")
+        sys.exit("\n>>> Not a Git repository!")
 
     if check_readme(repo):
-        print(f"README found: {readme_length(repo)} lines")
+        print(f"\nFileFound: README\n    >>> {readme_length(repo)} lines")
     else:
-        print("README not found!")
+        print("\nFileMissing: README")
 
     if check_gitignore(repo):
-        print(".gitignore found")
+        print("\nFileFound: .gitignore")
         files = gitignore_files(repo)
         for file in files:
-            print(f">>>{file}", end="")
+            print(f"    >>> {file}", end="")
     else:
-        print(".gitignore not found!")
+        print("\nFileMissing: .gitignore")
 
     for file in get_python_files(repo):
-        print(f"\nFile: {file.name}")
+        print(f"\nPython File: {file.name}")
         for e in check_akia(file):
             if e is not None:
                 print(e)
@@ -80,117 +82,52 @@ def main():
                 print(e)
 
 
-def check_connection_strings(p):
-    """Look for code with scheme://username:password@hostname:port/path"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"scheme://username:password@hostname:port/path", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the connection string scheme://username:password@hostname:port/path"
+def get_path():
+    """Get the path of a directory"""
+    dir_path = Path(input("Enter the path to the directory: "))
+    if dir_path.is_dir():
+        return dir_path
+    else:
+        raise ValueError("\n>>> Directory path not found!")
 
 
-def check_key(p):
-    """Look for code with -----BEGIN PRIVATE KEY-----"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"-----BEGIN PRIVATE KEY-----", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix -----BEGIN PRIVATE KEY-----"
+def validate_git_repo(p):
+    """Check whether the Repo has a .git directory"""
+    for file in p.iterdir():
+        if re.search(r"\.git$", str(file)):
+            return True
+    else:
+        return False
 
 
-def check_rsa(p):
-    """Look for code with -----BEGIN RSA PRIVATE KEY-----"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"-----BEGIN RSA PRIVATE KEY-----", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix -----BEGIN RSA PRIVATE KEY-----"
+def check_readme(p):
+    """Scan the repository and look for a README"""
+    for file in p.iterdir():
+        if re.search(r"README(\.md)?$", str(file)):
+            return True
+    else:
+        return False
 
 
-def check_link(p):
-    """Look for the link: 'https://hooks.slack.com/services/'"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"https://hooks.slack.com/services/?", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the link: 'https://hooks.slack.com/services/'"
+def readme_length(p):
+    """Iterate over the lines of the README and return their number"""
+    for file in p.iterdir():
+        if re.search(r"README(\.md)?$", str(file)):
+            with open(file) as f:
+                n = 0
+                for l in f.readlines():
+                    n += 1
+
+                return n
 
 
-def check_xoxp(p):
-    """Look for code with xoxp-"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"xoxp-", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix xoxp-"
-
-
-def check_xoxb(p):
-    """Look for code with xoxb-"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"xoxb-", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix xoxb-"
-
-
-def check_ghs(p):
-    """Look for code beginning with ghs_"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"ghs_.+", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix ghs_"
-
-
-def check_gho(p):
-    """Look for code beginning with gho_"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"gho_.+", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix gho_"
-
-
-def check_ghp(p):
-    """Look for code beginning with ghp_"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"ghp_.+", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix ghp_"
-
-
-def check_sk_test(p):
-    """Look for code beginning with sk_test_"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"sk_test_.+", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix sk_test_"
-
-
-def check_sk_live(p):
-    """Look for code beginning with sk_live_"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"sk_live_.+", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix sk_live_"
-
-
-def check_asia(p):
-    """Look for code beginning with ASIA"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"ASIA.+", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix ASIA"
-
-
-def check_akia(p):
-    """Look for code beginning with AKIA"""
-    with open(p) as f:
-        for n, line in enumerate(f.readlines()):
-            if re.search(r"AKIA.+", line, re.IGNORECASE):
-                yield f"Line {n+1}: Found the prefix AKIA"
-
-
-def get_python_files(p):
-    """Return a list of all paths of python files in our directory"""
-    files = []
-    for file in p.glob("**/*.py"):
-        files.append(file)
-
-    return files
+def check_gitignore(p):
+    """Look for .gitignore in the repository"""
+    for file in p.iterdir():
+        if re.search(r"\.gitignore$", str(file)):
+            return True
+    else:
+        return False
 
 
 def gitignore_files(p):
@@ -205,52 +142,119 @@ def gitignore_files(p):
                 return listing
 
 
-def check_gitignore(p):
-    """Look for .gitignore in the repository"""
-    for file in p.iterdir():
-        if re.search(r"\.gitignore$", str(file)):
-            return True
-    else:
-        return False
+def get_python_files(p):
+    """Return a list of all paths of python files in our directory"""
+    files = []
+    for file in p.glob("**/*.py"):
+        files.append(file)
+
+    return files
 
 
-def readme_length(p):
-    """Iterate over the lines of the README and return their number"""
-    for file in p.iterdir():
-        if re.search(r"README(\.md)?$", str(file)):
-            with open(file) as f:
-                n = 0
-                for l in f.readlines():
-                    n+=1
-
-                return n
+def check_connection_strings(p):
+    """Look for code with scheme://username:password@hostname:port/path"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(
+                r"scheme://username:password@hostname:port/path", line, re.IGNORECASE
+            ):
+                yield f"    >>> Line {n+1}: Found the connection string 'scheme://username:password@hostname:port/path'"
 
 
-def check_readme(p):
-    """Scan the repository and look for a README"""
-    for file in p.iterdir():
-        if re.search(r"README(\.md)?$", str(file)):
-            return True
-    else:
-        return False
+def check_key(p):
+    """Look for code with -----BEGIN PRIVATE KEY-----"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"-----BEGIN PRIVATE KEY-----", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the prefix '-----BEGIN PRIVATE KEY-----'"
 
 
-def validate_git_repo(p):
-    """Check whether the Repo has a .git directory"""
-    for file in p.iterdir():
-        if re.search(r"\.git$", str(file)):
-            return True
-    else:
-        return False
+def check_rsa(p):
+    """Look for code with -----BEGIN RSA PRIVATE KEY-----"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"-----BEGIN RSA PRIVATE KEY-----", line, re.IGNORECASE):
+                yield f"     >>> Line {n+1}: Found the prefix '-----BEGIN RSA PRIVATE KEY-----'"
 
 
-def get_path():
-    """Get the path of a directory"""
-    dir_path = Path(input("Enter the path to the directory: "))
-    if dir_path.is_dir():
-        return dir_path
-    else:
-        raise ValueError("Directory path not found!")
+def check_link(p):
+    """Look for the link: 'https://hooks.slack.com/services/'"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"https://hooks.slack.com/services/?", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the link: 'https://hooks.slack.com/services/'"
+
+
+def check_xoxp(p):
+    """Look for code with xoxp-"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"xoxp-", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the prefix 'xoxp-'"
+
+
+def check_xoxb(p):
+    """Look for code with xoxb-"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"xoxb-", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the prefix 'xoxb-'"
+
+
+def check_ghs(p):
+    """Look for code beginning with ghs_"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"ghs_.+", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the prefix 'ghs_'"
+
+
+def check_gho(p):
+    """Look for code beginning with gho_"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"gho_.+", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the prefix 'gho_'"
+
+
+def check_ghp(p):
+    """Look for code beginning with ghp_"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"ghp_.+", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the prefix 'ghp_'"
+
+
+def check_sk_test(p):
+    """Look for code beginning with sk_test_"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"sk_test_.+", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the prefix 'sk_test_'"
+
+
+def check_sk_live(p):
+    """Look for code beginning with sk_live_"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"sk_live_.+", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the prefix 'sk_live_'"
+
+
+def check_asia(p):
+    """Look for code beginning with ASIA"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"ASIA.+", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the prefix 'ASIA'"
+
+
+def check_akia(p):
+    """Look for code beginning with AKIA"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"AKIA.+", line, re.IGNORECASE):
+                yield f"    >>> Line {n+1}: Found the prefix 'AKIA'"
 
 
 if __name__ == "__main__":
