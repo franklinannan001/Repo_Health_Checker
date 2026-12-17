@@ -161,7 +161,7 @@ def check_connection_strings(p):
             if re.search(
                 r"scheme://username:password@hostname:port/path", line, re.IGNORECASE
             ):
-                yield f"    >>> Line {n+1}: Found the connection string 'scheme://username:password@hostname:port/path'"
+                yield f"    >>> Line {n+1}: Connection String: 'scheme://username:password@hostname:port/path'"
 
 
 def check_key(p):
@@ -169,7 +169,7 @@ def check_key(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"-----BEGIN PRIVATE KEY-----", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix '-----BEGIN PRIVATE KEY-----'"
+                yield f"    >>> Line {n+1}: Private Key: '-----BEGIN PRIVATE KEY-----'"
 
 
 def check_rsa(p):
@@ -177,7 +177,7 @@ def check_rsa(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"-----BEGIN RSA PRIVATE KEY-----", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix '-----BEGIN RSA PRIVATE KEY-----'"
+                yield f"    >>> Line {n+1}: Private Key: '-----BEGIN RSA PRIVATE KEY-----'"
 
 
 def check_link(p):
@@ -185,7 +185,7 @@ def check_link(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"https://hooks.slack.com/services/?", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the link: 'https://hooks.slack.com/services/'"
+                yield f"    >>> Line {n+1}: Webhook: 'https://hooks.slack.com/services/'"
 
 
 def check_xoxp(p):
@@ -193,7 +193,7 @@ def check_xoxp(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"xoxp-", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix 'xoxp-'"
+                yield f"    >>> Line {n+1}: Slack Token: 'xoxp-'"
 
 
 def check_xoxb(p):
@@ -201,7 +201,7 @@ def check_xoxb(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"xoxb-", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix 'xoxb-'"
+                yield f"    >>> Line {n+1}: Slack Token: 'xoxb-'"
 
 
 def check_ghs(p):
@@ -209,7 +209,7 @@ def check_ghs(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"ghs_.+", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix 'ghs_'"
+                yield f"    >>> Line {n+1}: GitHub Token: 'ghs_'"
 
 
 def check_gho(p):
@@ -217,7 +217,7 @@ def check_gho(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"gho_.+", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix 'gho_'"
+                yield f"    >>> Line {n+1}: GitHub Token: 'gho_'"
 
 
 def check_ghp(p):
@@ -225,7 +225,7 @@ def check_ghp(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"ghp_.+", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix 'ghp_'"
+                yield f"    >>> Line {n+1}: GitHub Token: 'ghp_'"
 
 
 def check_sk_test(p):
@@ -233,7 +233,7 @@ def check_sk_test(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"sk_test_.+", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix 'sk_test_'"
+                yield f"    >>> Line {n+1}: Stripe API Key: 'sk_test_'"
 
 
 def check_sk_live(p):
@@ -241,7 +241,7 @@ def check_sk_live(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"sk_live_.+", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix 'sk_live_'"
+                yield f"    >>> Line {n+1}: Stripe API Key: 'sk_live_'"
 
 
 def check_asia(p):
@@ -249,7 +249,7 @@ def check_asia(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"ASIA.+", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix 'ASIA'"
+                yield f"    >>> Line {n+1}: AWS Access Key: 'ASIA'"
 
 
 def check_akia(p):
@@ -257,7 +257,7 @@ def check_akia(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"AKIA.+", line, re.IGNORECASE):
-                yield f"    >>> Line {n+1}: Found the prefix 'AKIA'"
+                yield f"    >>> Line {n+1}: AWS Access Key: 'AKIA'"
 
 
 if __name__ == "__main__":

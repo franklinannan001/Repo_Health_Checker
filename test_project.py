@@ -84,7 +84,7 @@ def test_check_connection_strings(tmp_path):
     for e in check_connection_strings(file):
         assert (
             e
-            == "    >>> Line 1: Found the connection string 'scheme://username:password@hostname:port/path'"
+            == "    >>> Line 1: Connection String: 'scheme://username:password@hostname:port/path'"
         )
 
 
@@ -94,7 +94,7 @@ def test_check_key(tmp_path):
     file = d / "file.py"
     file.write_text("-----BEGIN PRIVATE KEY-----", encoding="utf-8")
     for e in check_key(file):
-        assert e == "    >>> Line 1: Found the prefix '-----BEGIN PRIVATE KEY-----'"
+        assert e == "    >>> Line 1: Private Key: '-----BEGIN PRIVATE KEY-----'"
 
 
 def test_check_rsa(tmp_path):
@@ -103,7 +103,7 @@ def test_check_rsa(tmp_path):
     file = d / "file.py"
     file.write_text("-----BEGIN RSA PRIVATE KEY-----", encoding="utf-8")
     for e in check_rsa(file):
-        assert e == "    >>> Line 1: Found the prefix '-----BEGIN RSA PRIVATE KEY-----'"
+        assert e == "    >>> Line 1: Private Key: '-----BEGIN RSA PRIVATE KEY-----'"
 
 
 def test_check_link(tmp_path):
@@ -113,7 +113,7 @@ def test_check_link(tmp_path):
     file.write_text("https://hooks.slack.com/services/", encoding="utf-8")
     for e in check_link(file):
         assert (
-            e == "    >>> Line 1: Found the link: 'https://hooks.slack.com/services/'"
+            e == "    >>> Line 1: Webhook: 'https://hooks.slack.com/services/'"
         )
 
 
@@ -123,7 +123,7 @@ def test_check_xoxp(tmp_path):
     file = d / "file.py"
     file.write_text("xoxp-", encoding="utf-8")
     for e in check_xoxp(file):
-        assert e == "    >>> Line 1: Found the prefix 'xoxp-'"
+        assert e == "    >>> Line 1: Slack Token: 'xoxp-'"
 
 
 def test_check_xoxb(tmp_path):
@@ -132,7 +132,7 @@ def test_check_xoxb(tmp_path):
     file = d / "file.py"
     file.write_text("xoxb-", encoding="utf-8")
     for e in check_xoxb(file):
-        assert e == "    >>> Line 1: Found the prefix 'xoxb-'"
+        assert e == "    >>> Line 1: Slack Token: 'xoxb-'"
 
 
 def test_check_ghs(tmp_path):
@@ -141,7 +141,7 @@ def test_check_ghs(tmp_path):
     file = d / "file.py"
     file.write_text("ghs_", encoding="utf-8")
     for e in check_ghs(file):
-        assert e == "    >>> Line 1: Found the prefix 'ghs_'"
+        assert e == "    >>> Line 1: GitHub Token: 'ghs_'"
 
 
 def test_check_gho(tmp_path):
@@ -150,7 +150,7 @@ def test_check_gho(tmp_path):
     file = d / "file.py"
     file.write_text("gho_", encoding="utf-8")
     for e in check_gho(file):
-        assert e == "    >>> Line 1: Found the prefix 'gho_'"
+        assert e == "    >>> Line 1: GitHub Token: 'gho_'"
 
 
 def test_check_ghp(tmp_path):
@@ -159,7 +159,7 @@ def test_check_ghp(tmp_path):
     file = d / "file.py"
     file.write_text("ghp_", encoding="utf-8")
     for e in check_ghp(file):
-        assert e == "    >>> Line 1: Found the prefix 'ghp_'"
+        assert e == "    >>> Line 1: GitHub Token: 'ghp_'"
 
 
 def test_check_sk_test(tmp_path):
@@ -168,7 +168,7 @@ def test_check_sk_test(tmp_path):
     file = d / "file.py"
     file.write_text("sk_test_", encoding="utf-8")
     for e in check_sk_test(file):
-        assert e == "    >>> Line 1: Found the prefix 'sk_test_'"
+        assert e == "    >>> Line 1: Stripe API Key: 'sk_test_'"
 
 
 def test_check_sk_live(tmp_path):
@@ -177,7 +177,7 @@ def test_check_sk_live(tmp_path):
     file = d / "file.py"
     file.write_text("sk_live_", encoding="utf-8")
     for e in check_sk_live(file):
-        assert e == "    >>> Line 1: Found the prefix 'sk_live_'"
+        assert e == "    >>> Line 1: Stripe API Key: 'sk_live_'"
 
 
 def test_check_asia(tmp_path):
@@ -186,7 +186,7 @@ def test_check_asia(tmp_path):
     file = d / "file.py"
     file.write_text("ASIA", encoding="utf-8")
     for e in check_asia(file):
-        assert e == "    >>> Line 1: Found the prefix 'ASIA'"
+        assert e == "    >>> Line 1: AWS Access Key: 'ASIA'"
 
 
 def test_check_akia(tmp_path):
@@ -195,4 +195,4 @@ def test_check_akia(tmp_path):
     file = d / "file.py"
     file.write_text("AKIA", encoding="utf-8")
     for e in check_akia(file):
-        assert e == "    >>> Line 1: Found the prefix 'AKIA'"
+        assert e == "    >>> Line 1: AWS Access Key: 'AKIA'"
