@@ -1,4 +1,4 @@
-from pathlib import Path
+from pathlib import Path 
 import sys
 import re
 
@@ -74,6 +74,18 @@ def main():
         for e in check_key(file):
             if e is not None:
                 print(e)
+
+        for e in check_connection_strings(file):
+            if e is not None:
+                print(e)
+
+
+def check_connection_strings(p):
+    """Look for code with scheme://username:password@hostname:port/path"""
+    with open(p) as f:
+        for n, line in enumerate(f.readlines()):
+            if re.search(r"scheme://username:password@hostname:port/path", line, re.IGNORECASE):
+                yield f"Line {n+1}: Found the connection string scheme://username:password@hostname:port/path"
 
 
 def check_key(p):
