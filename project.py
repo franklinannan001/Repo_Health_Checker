@@ -7,9 +7,11 @@ def main():
     print(f"\n{"~="*20}REPO HEALTH CHECKER{"~="*20}")
     print("-" * 99)
     try:
-        repo = get_path()
+        repo = get_path(Path(input("Enter the path to the directory: ")))
     except ValueError as e:
         sys.exit(e)
+    except KeyboardInterrupt:
+        sys.exit("\n>>> See you again soon")
 
     if validate_git_repo(repo) is not True:
         sys.exit("\n>>> Not a Git repository!")
@@ -27,8 +29,10 @@ def main():
     else:
         print("\nFileMissing: .gitignore")
 
+    n = 0
     for file in get_python_files(repo):
-        print(f"\nPython File: {file.name}")
+        n += 1
+        print(f"\nPython File {n}: {file.name}")
         for e in check_akia(file):
             if e is not None:
                 print(e)
@@ -82,9 +86,8 @@ def main():
                 print(e)
 
 
-def get_path():
+def get_path(dir_path):
     """Get the path of a directory"""
-    dir_path = Path(input("Enter the path to the directory: "))
     if dir_path.is_dir():
         return dir_path
     else:
@@ -174,7 +177,7 @@ def check_rsa(p):
     with open(p) as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"-----BEGIN RSA PRIVATE KEY-----", line, re.IGNORECASE):
-                yield f"     >>> Line {n+1}: Found the prefix '-----BEGIN RSA PRIVATE KEY-----'"
+                yield f"    >>> Line {n+1}: Found the prefix '-----BEGIN RSA PRIVATE KEY-----'"
 
 
 def check_link(p):
