@@ -112,9 +112,7 @@ def test_check_link(tmp_path):
     file = d / "file.py"
     file.write_text("https://hooks.slack.com/services/", encoding="utf-8")
     for e in check_link(file):
-        assert (
-            e == "    >>> Line 1: Webhook: 'https://hooks.slack.com/services/'"
-        )
+        assert e == "    >>> Line 1: Webhook: 'https://hooks.slack.com/services/'"
 
 
 def test_check_xoxp(tmp_path):
