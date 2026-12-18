@@ -147,26 +147,22 @@ def gitignore_files(p):
 
 def get_python_files(p):
     """Return a list of all paths of python files in our directory"""
-    files = []
-    for file in p.glob("**/*.py"):
-        files.append(file)
-
-    return files
+    return [
+        file for file in p.glob("**/*.py") if file.is_file() and file.suffix == ".py"
+    ]
 
 
 def check_connection_strings(p):
     """Look for code with scheme://username:password@hostname:port/path"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
-            if re.search(
-                r"scheme://username:password@hostname:port/path", line, re.IGNORECASE
-            ):
+            if re.search(r".+://.+:.+@.+:.+/.+", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: Connection String: 'scheme://username:password@hostname:port/path'"
 
 
 def check_key(p):
     """Look for code with -----BEGIN PRIVATE KEY-----"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"-----BEGIN PRIVATE KEY-----", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: Private Key: '-----BEGIN PRIVATE KEY-----'"
@@ -174,7 +170,7 @@ def check_key(p):
 
 def check_rsa(p):
     """Look for code with -----BEGIN RSA PRIVATE KEY-----"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"-----BEGIN RSA PRIVATE KEY-----", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: Private Key: '-----BEGIN RSA PRIVATE KEY-----'"
@@ -182,7 +178,7 @@ def check_rsa(p):
 
 def check_link(p):
     """Look for the link: 'https://hooks.slack.com/services/'"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"https://hooks.slack.com/services/?", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: Webhook: 'https://hooks.slack.com/services/'"
@@ -190,7 +186,7 @@ def check_link(p):
 
 def check_xoxp(p):
     """Look for code with xoxp-"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"xoxp-", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: Slack Token: 'xoxp-'"
@@ -198,7 +194,7 @@ def check_xoxp(p):
 
 def check_xoxb(p):
     """Look for code with xoxb-"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"xoxb-", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: Slack Token: 'xoxb-'"
@@ -206,7 +202,7 @@ def check_xoxb(p):
 
 def check_ghs(p):
     """Look for code beginning with ghs_"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"ghs_.+", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: GitHub Token: 'ghs_'"
@@ -214,7 +210,7 @@ def check_ghs(p):
 
 def check_gho(p):
     """Look for code beginning with gho_"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"gho_.+", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: GitHub Token: 'gho_'"
@@ -222,7 +218,7 @@ def check_gho(p):
 
 def check_ghp(p):
     """Look for code beginning with ghp_"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"ghp_.+", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: GitHub Token: 'ghp_'"
@@ -230,7 +226,7 @@ def check_ghp(p):
 
 def check_sk_test(p):
     """Look for code beginning with sk_test_"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"sk_test_.+", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: Stripe API Key: 'sk_test_'"
@@ -238,7 +234,7 @@ def check_sk_test(p):
 
 def check_sk_live(p):
     """Look for code beginning with sk_live_"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
             if re.search(r"sk_live_.+", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: Stripe API Key: 'sk_live_'"
@@ -246,17 +242,17 @@ def check_sk_live(p):
 
 def check_asia(p):
     """Look for code beginning with ASIA"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
-            if re.search(r"ASIA.+", line, re.IGNORECASE):
+            if re.search(r"ASIA[A-Z0-9]{16}", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: AWS Access Key: 'ASIA'"
 
 
 def check_akia(p):
     """Look for code beginning with AKIA"""
-    with open(p) as f:
+    with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
-            if re.search(r"AKIA.+", line, re.IGNORECASE):
+            if re.search(r"AKIA[A-Z0-9]{16}", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: AWS Access Key: 'AKIA'"
 
 
