@@ -22,9 +22,8 @@ def main():
         print("\nFileMissing: README")
 
     if check_gitignore(repo):
-        print("\nFileFound: .gitignore")
-        files = gitignore_files(repo)
-        for file in files:
+        print("\nFileFound: .gitignore") 
+        for file in gitignore_files(repo):
             print(f"    >>> {file}", end="")
     else:
         print("\nFileMissing: .gitignore")
@@ -107,11 +106,7 @@ def gitignore_files(p):
     for file in p.iterdir():
         if re.search(r"\.gitignore$", str(file)):
             with open(file) as f:
-                listing = []
-                for doc in f:
-                    listing.append(doc)
-
-                return listing
+                return [doc for doc in f]
 
 
 def get_python_files(p):
