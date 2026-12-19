@@ -208,7 +208,7 @@ def test_check_sk_live(tmp_path):
     for e in check_sk_live(file):
         patterns.append(e)
 
-    assert e == "    >>> Line 1: Stripe API Key: 'sk_live_'"
+    assert "    >>> Line 1: Stripe API Key: 'sk_live_'" in patterns
 
 
 def test_check_asia(tmp_path):

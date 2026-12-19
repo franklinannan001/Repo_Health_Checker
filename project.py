@@ -84,7 +84,7 @@ def readme_length(p):
     """Iterate over the lines of the README and return their number"""
     for file in p.iterdir():
         if re.search(r"README(\.md)?$", str(file)):
-            with open(file) as f:
+            with open(file, encoding="utf-8", errors="ignore") as f:
                 n = 0
                 for l in f.readlines():
                     n += 1
@@ -105,7 +105,7 @@ def gitignore_files(p):
     """Look inside a .gitignore file and return the names of the files"""
     for file in p.iterdir():
         if re.search(r"\.gitignore$", str(file)):
-            with open(file) as f:
+            with open(file, encoding="utf-8", errors="ignore") as f:
                 return [doc for doc in f]
 
 
@@ -120,7 +120,7 @@ def check_connection_strings(p):
     """Look for code with scheme://username:password@hostname:port/path"""
     with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
-            if re.search(r".+://.+:.+@.+:.+/.+", line, re.IGNORECASE):
+            if re.search(r".+://.+(:.+)?@.+:.+/.+", line, re.IGNORECASE):
                 yield f"    >>> Line {n+1}: Connection String: 'scheme://username:password@hostname:port/path'"
 
 
@@ -208,7 +208,7 @@ def check_asia(p):
     """Look for code beginning with ASIA"""
     with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
-            if re.search(r"ASIA[A-Z0-9]{16}", line, re.IGNORECASE):
+            if re.search(r"ASIA[A-Z0-9]{16}", line):
                 yield f"    >>> Line {n+1}: AWS Access Key: 'ASIA'"
 
 
@@ -216,7 +216,7 @@ def check_akia(p):
     """Look for code beginning with AKIA"""
     with open(p, encoding="utf-8", errors="ignore") as f:
         for n, line in enumerate(f.readlines()):
-            if re.search(r"AKIA[A-Z0-9]{16}", line, re.IGNORECASE):
+            if re.search(r"AKIA[A-Z0-9]{16}", line):
                 yield f"    >>> Line {n+1}: AWS Access Key: 'AKIA'"
 
 

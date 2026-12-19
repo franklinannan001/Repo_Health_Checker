@@ -1,4 +1,3 @@
-markdown
 # REPO HEALTH CHECKER
 #### Video Demo:  <URL HERE>
 #### Description:
@@ -43,5 +42,4 @@ A deliberate design choice in `project.py` was implementing each secret scanner 
 #### Running the Program
 ```bash
 python project.py
-Use code with caution.
 When prompted, enter the path to the local Git repository you wish to audit.
