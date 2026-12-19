@@ -13,7 +13,7 @@ def main():
     except KeyboardInterrupt:
         sys.exit("\n>>> See you again soon")
 
-    if validate_git_repo(repo) is not True:
+    if validate_git_repo(repo) is False:
         sys.exit("\n>>> Not a Git repository!")
 
     if check_readme(repo):
@@ -29,61 +29,30 @@ def main():
     else:
         print("\nFileMissing: .gitignore")
 
+    print("\n", end="")
     n = 0
     for file in get_python_files(repo):
         n += 1
         print(f"\nPython File {n}: {file.name}")
-        for e in check_akia(file):
-            if e is not None:
-                print(e)
-
-        for e in check_asia(file):
-            if e is not None:
-                print(e)
-
-        for e in check_sk_live(file):
-            if e is not None:
-                print(e)
-
-        for e in check_sk_test(file):
-            if e is not None:
-                print(e)
-
-        for e in check_ghp(file):
-            if e is not None:
-                print(e)
-
-        for e in check_gho(file):
-            if e is not None:
-                print(e)
-
-        for e in check_ghs(file):
-            if e is not None:
-                print(e)
-
-        for e in check_xoxb(file):
-            if e is not None:
-                print(e)
-
-        for e in check_xoxp(file):
-            if e is not None:
-                print(e)
-
-        for e in check_link(file):
-            if e is not None:
-                print(e)
-
-        for e in check_rsa(file):
-            if e is not None:
-                print(e)
-
-        for e in check_key(file):
-            if e is not None:
-                print(e)
-
-        for e in check_connection_strings(file):
-            if e is not None:
-                print(e)
+        checks = [
+            check_akia,
+            check_asia,
+            check_connection_strings,
+            check_gho,
+            check_ghp,
+            check_ghs,
+            check_key,
+            check_link,
+            check_rsa,
+            check_sk_live,
+            check_sk_test,
+            check_xoxb,
+            check_xoxp,
+        ]
+        for check in checks:
+            for e in check(file):
+                if e is not None:
+                    print(e)
 
 
 def get_path(dir_path):

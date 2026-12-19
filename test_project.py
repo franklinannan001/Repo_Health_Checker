@@ -85,7 +85,11 @@ def test_check_connection_strings(tmp_path):
     for e in check_connection_strings(file):
         patterns.append(e)
 
-    assert "    >>> Line 1: Connection String: 'scheme://username:password@hostname:port/path'" in patterns
+    assert (
+        "    >>> Line 1: Connection String: 'scheme://username:password@hostname:port/path'"
+        in patterns
+    )
+
 
 def test_check_key(tmp_path):
     d = tmp_path / "repo"
@@ -95,7 +99,7 @@ def test_check_key(tmp_path):
     patterns = []
     for e in check_key(file):
         patterns.append(e)
-    
+
     assert "    >>> Line 1: Private Key: '-----BEGIN PRIVATE KEY-----'" in patterns
 
 
@@ -107,7 +111,7 @@ def test_check_rsa(tmp_path):
     patterns = []
     for e in check_rsa(file):
         patterns.append(e)
-    
+
     assert "    >>> Line 1: Private Key: '-----BEGIN RSA PRIVATE KEY-----'" in patterns
 
 
@@ -119,7 +123,7 @@ def test_check_link(tmp_path):
     patterns = []
     for e in check_link(file):
         patterns.append(e)
-    
+
     assert "    >>> Line 1: Webhook: 'https://hooks.slack.com/services/'" in patterns
 
 
@@ -131,7 +135,7 @@ def test_check_xoxp(tmp_path):
     patterns = []
     for e in check_xoxp(file):
         patterns.append(e)
-        
+
     assert "    >>> Line 1: Slack Token: 'xoxp-'" in patterns
 
 
@@ -143,7 +147,7 @@ def test_check_xoxb(tmp_path):
     patterns = []
     for e in check_xoxb(file):
         patterns.append(e)
-        
+
     assert "    >>> Line 1: Slack Token: 'xoxb-'" in patterns
 
 
@@ -155,7 +159,7 @@ def test_check_ghs(tmp_path):
     patterns = []
     for e in check_ghs(file):
         patterns.append(e)
-        
+
     assert "    >>> Line 1: GitHub Token: 'ghs_'" in patterns
 
 
@@ -167,7 +171,7 @@ def test_check_gho(tmp_path):
     patterns = []
     for e in check_gho(file):
         patterns.append(e)
-        
+
     assert "    >>> Line 1: GitHub Token: 'gho_'" in patterns
 
 
@@ -179,7 +183,7 @@ def test_check_ghp(tmp_path):
     patterns = []
     for e in check_ghp(file):
         patterns.append(e)
-        
+
     assert "    >>> Line 1: GitHub Token: 'ghp_'" in patterns
 
 
@@ -191,7 +195,7 @@ def test_check_sk_test(tmp_path):
     patterns = []
     for e in check_sk_test(file):
         patterns.append(e)
-        
+
     assert "    >>> Line 1: Stripe API Key: 'sk_test_'" in patterns
 
 
@@ -203,7 +207,7 @@ def test_check_sk_live(tmp_path):
     patterns = []
     for e in check_sk_live(file):
         patterns.append(e)
-        
+
     assert e == "    >>> Line 1: Stripe API Key: 'sk_live_'"
 
 
@@ -215,7 +219,7 @@ def test_check_asia(tmp_path):
     patterns = []
     for e in check_asia(file):
         patterns.append(e)
-        
+
     assert "    >>> Line 1: AWS Access Key: 'ASIA'" in patterns
 
 
@@ -227,5 +231,5 @@ def test_check_akia(tmp_path):
     patterns = []
     for e in check_akia(file):
         patterns.append(e)
-        
+
     assert "    >>> Line 1: AWS Access Key: 'AKIA'" in patterns
