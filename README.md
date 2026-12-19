@@ -1,68 +1,47 @@
-# Repo Health Checker
-
-#### Video Demo: <URL HERE>
-
+markdown
+# REPO HEALTH CHECKER
+#### Video Demo:  <URL HERE>
 #### Description:
 
-**Repo Health Checker** is a Python command-line utility designed to audit local Git repositories for essential documentation, ignore configurations, and accidentally exposed secrets or API credentials. Built with Python's standard library (`pathlib`, `re`, and `sys`), the tool provides developers with a fast, automated pre-commit or repository-wide security and structure check without exposing sensitive values in full.
+**Repo Health Checker** is a command-line interface (CLI) security and repository hygiene auditing tool written in Python. Built for developers, open-source maintainers, and students, this application scans local Git repositories to verify the presence of essential documentation and configuration files while actively scanning Python source files for hardcoded secrets, API keys, and sensitive credentials.
+
+Accidental exposure of credentials in version control is one of the most frequent and costly security mistakes in software development. Once an API token, private key, or authenticated database URI is committed and pushed to a remote host like GitHub, automated scraping bots can discover and exploit those credentials within seconds. Repo Health Checker acts as a fast, lightweight, pre-commit local safeguard. Before pushing code to a remote repository, a developer can run this utility against their project directory to confirm that the folder is a valid Git repository, verify that standard repository files (`README` and `.gitignore`) exist and are properly populated, and inspect every `.py` file recursively for high-risk secret patterns.
 
 ---
 
-## Features
+### Project Structure & File Breakdown
 
-* **Repository Validation:** Verifies that the target directory exists and is a valid Git repository by checking for the presence of a hidden `.git` directory.
-* **Documentation & Hygiene Checks:**
-  * Scans the root directory for a `README` or `README.md` file and reports its total line count.
-  * Checks for a `.gitignore` file and lists all ignored file patterns configured inside it.
-* **Recursive Secret Scanning:** Recursively scans all `.py` files within the repository (`**/*.py`) line-by-line using regular expressions to flag potential credential leaks while redacting the actual secret values.
-* **Safe Reporting:** Reports the general type of secret prefix or pattern detected alongside its exact file name and line number, ensuring raw secrets are never printed to the terminal.
+This project is organized into two primary Python files that separate the core application and scanning engine from the automated unit test suite, alongside a `requirements.txt` file for test dependencies.
 
----
+#### `project.py`
+`project.py` is the main executable script containing the complete implementation of the Repo Health Checker. It relies exclusively on Python's built-in standard libraries (`pathlib`, `sys`, and `re`), allowing the core scanner to run out of the box without requiring external third-party packages.
 
-## Supported Secret Patterns
+* **CLI Entry Point & Flow Control (`main`)**: When executed, `main()` prints a formatted banner and prompts the user to enter a file system path to a target directory. It handles invalid directory paths (`ValueError`) and user keyboard exits (`KeyboardInterrupt`) gracefully using `sys.exit()`. Once a valid path is confirmed, `main()` coordinates repository validation, metadata inspection, and file-by-file secret scanning, outputting clean, indented results directly to the console.
+* **Path & Git Repository Validation (`get_path`, `validate_git_repo`)**: Using `pathlib.Path`, `get_path()` checks whether the user-provided path points to an existing directory on disk, raising a `ValueError` if it does not. `validate_git_repo()` then iterates through the top-level contents of that directory using regular expressions to confirm the presence of a `.git` directory, ensuring the target is an initialized Git repository before running further checks.
+* **Repository Hygiene Checks (`check_readme`, `readme_length`, `check_gitignore`, `gitignore_files`)**: Healthy repositories require clear documentation and proper exclusion rules to prevent tracking local environment files. `check_readme()` searches the root directory for either a `README` or `README.md` file, and if detected, `readme_length()` reads the file and returns its total line count. Similarly, `check_gitignore()` checks for the presence of a `.gitignore` file, while `gitignore_files()` reads and outputs every listed ignore rule so the user can immediately verify whether sensitive files (such as `.env`) are excluded from version control.
+* **Recursive File Discovery (`get_python_files`)**: Using `Path.glob("**/*.py")`, this function recursively searches the repository root and all nested subdirectories to build a complete list of Python source files for auditing.
+* **Modular Secret Detection Engine**: The security scanner is built around 13 dedicated generator functions (`check_akia`, `check_asia`, `check_connection_strings`, `check_gho`, `check_ghp`, `check_ghs`, `check_key`, `check_link`, `check_rsa`, `check_sk_live`, `check_sk_test`, `check_xoxb`, and `check_xoxp`). Each function opens a target `.py` file using UTF-8 encoding (`errors="ignore"`) and inspects every line with regular expressions. Whenever a pattern matches, the generator yields the exact line number and credential category:
+  * **AWS Access Keys**: Permanent (`AKIA` followed by 16 uppercase alphanumeric characters) and temporary session (`ASIA` followed by 16 uppercase alphanumeric characters) access key IDs.
+  * **GitHub Tokens**: Personal access tokens (`ghp_`), OAuth access tokens (`gho_`), and server-to-server installation tokens (`ghs_`).
+  * **Stripe API Keys**: Both test-mode (`sk_test_`) and live production (`sk_live_`) secret keys.
+  * **Slack Credentials**: User tokens (`xoxp-`), bot tokens (`xoxb-`), and incoming webhook URLs (`https://hooks.slack.com/services/`).
+  * **Private Keys & Database URIs**: PEM-formatted private keys (`-----BEGIN PRIVATE KEY-----` and `-----BEGIN RSA PRIVATE KEY-----`) as well as authenticated connection strings matching `scheme://username:password@hostname:port/path`.
 
-The scanner inspects Python source files for the following credential prefixes, headers, and connection string formats:
+#### `test_project.py`
+`test_project.py` houses the complete automated test suite built for `pytest`. To ensure all unit tests run in complete isolation without modifying existing files or leaving behind temporary artifacts on the host system, every test function uses `pytest`'s built-in `tmp_path` fixture to dynamically generate mock repository structures during test execution.
 
-| Category | Pattern / Prefix Detected |
-| :--- | :--- |
-| **AWS Access Keys** | `AKIA...`, `ASIA...` |
-| **Stripe API Keys** | `sk_live_...`, `sk_test_...` |
-| **GitHub Tokens** | `ghp_...`, `gho_...`, `ghs_...` |
-| **Slack Tokens & Webhooks** | `xoxb-`, `xoxp-`, `https://slack.com` |
-| **Private Keys** | `-----BEGIN RSA PRIVATE KEY-----`, `-----BEGIN PRIVATE KEY-----` |
-| **Connection Strings** | `scheme://username:password@hostname:port/path` |
-
----
-
-## Project Structure
-
-* **`project.py`**: Contains the `main()` entry point and modular top-level functions for path validation (`get_path`, `validate_git_repo`), repository hygiene checks (`check_readme`, `readme_length`, `check_gitignore`, `gitignore_files`), file discovery (`get_python_files`), and pattern-specific secret scanners (`check_akia`, `check_sk_live`, `check_ghp`, etc.).
-* **`test_project.py`**: Comprehensive unit test suite built with `pytest`. Utilizes `pytest`'s `tmp_path` fixture to create isolated, temporary mock repositories in memory/disk, ensuring all file-checking and regex-matching functions are thoroughly verified without touching real repositories.
-* **`requirements.txt`**: Lists third-party dependencies required to run the test suite.
+The test file verifies all 20 helper and scanning functions defined in `project.py`:
+* **Directory & Metadata Tests**: `test_get_path`, `test_validate_git_repo`, `test_check_readme`, `test_readme_length`, `test_check_gitignore`, `test_gitignore_files`, and `test_get_python_files` construct temporary directories, `.git` folders, `README` files, `.gitignore` rules, and `.py` scripts to confirm accurate path validation, file discovery, and line counting.
+* **Credential Pattern Tests**: Thirteen individual test functions (`test_check_connection_strings` through `test_check_akia`) write synthetic dummy credentials into temporary Python files and assert that each generator yields the exact expected warning string and line number.
 
 ---
 
-## Installation & Usage
+### Design Choices & Usage
 
-1. **Clone the repository and install dependencies:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+A deliberate design choice in `project.py` was implementing each secret scanner as a Python generator using `yield` rather than returning lists. This keeps memory usage minimal when scanning large repositories and allows `main()` to iterate uniformly over a list of check functions. Additionally, because Python 3.12+ permits reusing double quotes inside f-strings (used in the banner header in `main()`), Python 3.12 or newer is recommended.
 
-2. **Run the health checker:**
-   ```bash
-   python project.py
-   ```
-
-3. **Enter a repository path when prompted:**
-   ```text
-   ~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=REPO HEALTH CHECKER~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=~=
-   ---------------------------------------------------------------------------------------------------
-   Enter the path to the directory: /path/to/your/repo
-   ```
-   *If the path does not exist or lacks a `.git` folder, the program safely exits with a clear notification.*
-
-4. **Run the test suite:**
-   ```bash
-   pytest test_project.py
-   ```
+#### Running the Program
+```bash
+python project.py
+Use code with caution.
+When prompted, enter the path to the local Git repository you wish to audit.
