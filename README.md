@@ -1,5 +1,5 @@
 # REPO HEALTH CHECKER
-#### Video Demo:  <URL HERE>
+#### Video Demo:  https://youtu.be/QZKXyaOw_RY
 #### Description:
 
 **Repo Health Checker** is a command-line interface (CLI) security and repository hygiene auditing tool written in Python. Built for developers, open-source maintainers, and students, this application scans local Git repositories to verify the presence of essential documentation and configuration files while actively scanning Python source files for hardcoded secrets, API keys, and sensitive credentials.
